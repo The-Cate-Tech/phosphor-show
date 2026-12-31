@@ -53,8 +53,6 @@ def _call(words: list[str]) -> int:
         reply = {"ok": False, "error": "The tools are: " + ", ".join(names)}
     elif not isinstance(args, dict):
         reply = {"ok": False, "error": "The arguments should be one JSON object."}
-    elif words[0] == "designs":
-        reply = {"ok": True, "result": {"designs": tools.designs()}}
     else:
         reply = bus.call(words[0], args)
         if not reply["ok"] and not settings.load()["link"] and "isn't open" in reply["error"]:

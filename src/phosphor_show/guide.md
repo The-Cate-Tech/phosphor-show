@@ -64,8 +64,9 @@ GGUF file you choose. It's optional, and everything in Show works without it.
 
 ### How do I let Phosphor Local AI control Phosphor Show?
 Two switches, both yours. In Show: Tools, **Phosphor Link**, Allow; or in a terminal
-`phosphor-show link on`. Then link Show in Local AI, under TOOLS. Local AI reads the open deck,
-so if its model runs on another computer, your text goes there.
+`phosphor-show link on`. Then in Local AI (0.20.0 or later):
+**TOOLS**, "Phosphor apps on this PC", Show; or type `/apps link show`. Local AI reads the open
+deck, so if its model runs on another computer, your text goes there.
 
 ### What can I say to Phosphor Local AI about my deck in Phosphor Show?
 "Read my deck and tell me what's unclear." "Write speaker notes for slide 3 from what's on it."
@@ -77,12 +78,12 @@ so if its model runs on another computer, your text goes there.
 ### How should a local AI use Phosphor Show's tools?
 1. Call show_status first. If nothing is open, ask the user to open Phosphor Show.
 2. Call show_read_deck before you suggest anything, so that you know what is there.
-3. To change something, call show_propose with a list of edits. The user sees every edit in Show and chooses which to apply. Never say that something is done until the result says it was applied.
+3. To change something, use the show_propose tool that fits: show_propose_slides for new slides, show_propose_text for the words or notes of one slide, show_propose_chart, show_propose_order to delete or move, show_propose_look for the design. The user sees every edit in Show and chooses which to apply. Never say that something is done until the result says it was applied.
 4. If the user says no, ask what they would like instead. Don't send the same proposal again.
 5. To explain where something is, call show_show_me and say in one sentence what they see.
 
-### Which edits can a local AI propose in Phosphor Show?
-Each is an object with "do":
+### Which edits can a local AI propose at once in Phosphor Show?
+For several changes at once, call show_propose. Each entry of "edits" is a string holding one JSON object with "do":
 - {"do": "add_slide", "after": 2, "title": "...", "points": ["...", "- a point below it"], "notes": "..."}
 - {"do": "set_title", "slide": 3, "text": "..."}
 - {"do": "set_points", "slide": 3, "points": ["...", "..."]}
@@ -91,7 +92,7 @@ Each is an object with "do":
 - {"do": "add_chart", "slide": 3, "kind": "column", "title": "...", "labels": ["2025", "2026"], "series": [{"name": "Sales", "values": [3, 5]}]}
 - The same with "do": "add_chart_slide", "after": 3 instead of "slide" makes a new slide for the chart
 - {"do": "add_table", "slide": 3, "rows": [["Item", "Cost"], ["Rent", "900"]]}
-- {"do": "set_transition", "name": "Fade"}, {"do": "apply_design", "name": "Phosphor Paper"} (show_designs says what each looks like)
+- {"do": "set_transition", "name": "Fade"}, {"do": "apply_design", "name": "Phosphor Paper"}
 - {"do": "add_outline", "after": 1, "outline": "## Title\n- point\n> speaker note"}
 Slide numbers count from 1 and mean the deck as show_read_deck returned it, for the whole list of edits.
 

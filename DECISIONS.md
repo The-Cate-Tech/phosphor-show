@@ -60,7 +60,7 @@ A small model shouldn't guess where a button is. Show finds the place with fixed
 
 ### D15. The guide follows the suite's format
 
-`src/phosphor_show/guide.md` is installed as `/usr/share/phosphor/guides/phosphor-show.md`. People read it, Local AI's CH7 will, and its section "For a local AI" can be given to a model as its first input. That is optional, and Local AI's choice to offer.
+`src/phosphor_show/guide.md` is installed as `/usr/share/phosphor/guides/phosphor-show.md`. People read it, Local AI's CH7 shows it (from 0.20.0), and its section "For a local AI" can be given to a model as its first input. That is optional, and Local AI's choice to offer.
 
 ### D16. The engine's "disable active content" switch stays off
 
@@ -93,3 +93,7 @@ Phosphor Night and Paper, Plain, Slate, Chalk, Harvest, Ember, Lagoon. Made by `
 ### D23. Updates: only on a click, and only from the Phosphor repository
 
 Help, Check for Updates asks `dnf`, and installing is left to GNOME Software. Show itself opens no connection for it.
+
+### D24. Phosphor Link's tools are flat
+
+Local AI offers a tool only when every argument is a plain value or a list of plain values, so that it can check each one. A single tool taking a list of edit objects would have been left out without a word. So there is one small tool per kind of change, which small models also handle better, and `propose` for several at once, with each edit as text. All of them end in the same window with boxes to tick. After a no the answer says "don't ask again", and Local AI keeps to that for the rest of the turn.

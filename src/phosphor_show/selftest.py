@@ -60,7 +60,7 @@ def run() -> int:
         w, h, layers = deck.doc.slide_layers(1, 640, 360)
         deck.doc.end_layers()
         check("the slideshow gets its pictures", w and h and layers)
-        check("tools and guide", len(tools.schema()) == 8 and "show_propose" in tools.instructions())
+        check("tools and guide", len(tools.schema()) == 12 and "show_propose" in tools.instructions())
         check("no web access left open", "NO_PROXY" not in os.environ)
         print("All good." if not failed else f"{failed} failed.")
         sys.stdout.flush()

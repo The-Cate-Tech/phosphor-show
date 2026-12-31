@@ -194,3 +194,35 @@ def test_versions_and_names_agree():
     meta = (ROOT / f"data/{app}.metainfo.xml").read_text()
     assert f'<release version="{v}"' in meta and f"## {v} — " in (ROOT / "CHANGELOG.md").read_text()
     assert f"Icon={app}" in (ROOT / f"data/{app}.desktop").read_text() and (ROOT / f"data/icons/hicolor/256x256/apps/{app}.png").is_file()
+
+
+def test_local_ai_can_offer_every_tool():
+    """Its rule (docs/APPS.md there): plain values or lists of plain values, or the tool is left out."""
+    simple = {"string", "integer", "number", "boolean"}
+    for t in tools.schema():
+        for name, spec in t["function"]["parameters"]["properties"].items():
+            assert (spec["items"]["type"] if spec["type"] == "array" else spec["type"]) in simple, (t["function"]["name"], name)
+            assert len(spec.get("enum", [])) <= 32
+
+
+@pytest.mark.parametrize("tool,args,kinds", [
+    ("propose_slides", {"after": 1, "outline": "## A\n- b"}, ["add_outline"]),
+    ("propose_text", {"slide": 2, "title": "T", "points": ["a", "- b"], "notes": "n"}, ["set_title", "set_points", "set_notes"]),
+    ("propose_chart", {"after": 1, "title": "T", "kind": "bar", "labels": ["a", "b"], "values": [1, 2]}, ["add_chart_slide"]),
+    ("propose_order", {"action": "delete", "slide": 2}, ["delete_slide"]),
+    ("propose_order", {"action": "copy", "slide": 2}, ["duplicate_slide"]),
+    ("propose_order", {"action": "move", "slide": 2, "to": 1}, ["move_slide"]),
+    ("propose_order", {"action": "bring_back", "slide": 2}, ["hide_slide"]),
+    ("propose_look", {"design": "Ember", "transition": "Fade"}, ["apply_design", "set_transition"]),
+    ("propose", {"edits": ['{"do": "delete_slide", "slide": 1}', '[{"do": "set_title", "slide": 2, "text": "x"}]']}, ["delete_slide", "set_title"]),
+])
+def test_flat_tools_become_edits(tool, args, kinds):
+    edits = tools.edits_from(tool, args)
+    assert [e["do"] for e in edits] == kinds and plan.validate(edits, 3) == []
+
+
+@pytest.mark.parametrize("tool,args", [("propose_text", {"slide": 1}), ("propose_look", {}), ("propose_order", {"action": "move", "slide": 1}), ("propose_order", {"action": "burn", "slide": 1}),
+                                       ("propose", {"edits": ["not json"]}), ("rm", {})])
+def test_flat_tools_say_what_is_missing(tool, args):
+    with pytest.raises(ValueError):
+        tools.edits_from(tool, args)

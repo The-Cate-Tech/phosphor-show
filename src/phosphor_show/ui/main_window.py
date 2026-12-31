@@ -1287,7 +1287,7 @@ class MainWindow(QMainWindow):
         """On the link's thread: hand the question to the window and wait for its answer."""
         box = {"tool": tool, "args": args, "ready": threading.Event()}
         self._ask.arrived.emit(box)
-        if not box["ready"].wait(3600 if tool == "propose" else 60):
+        if not box["ready"].wait(3600 if tool.startswith("propose") else 60):
             raise RuntimeError("Show is busy. Try again in a moment.")
         if "error" in box:
             raise RuntimeError(box["error"])
@@ -1322,8 +1322,11 @@ class MainWindow(QMainWindow):
             return {"presenting": self.session is not None, "slide": s.index + 1, "notes": s.notes.get(s.index, "")}
         if self.session or QApplication.activeModalWidget():
             raise RuntimeError("The user is in the middle of something in Show (a slideshow or an open window). Ask again when they're done.")
-        if tool == "propose":
-            return self.review(args.get("edits"), "Phosphor Local AI", str(args.get("why", ""))[:400], "")
+        if tool.startswith("propose"):
+            answer = self.review(tools.edits_from(tool, args), "Phosphor Local AI", str(args.get("why", ""))[:400], "")
+            if answer["refused"] and not answer["applied"]:
+                answer["said"] = "The user said no. Don't ask again; ask what they would like instead."
+            return answer
         if tool == "show_me":
             if args.get("place") not in PLACES:
                 raise ValueError("“place” should be one of: " + ", ".join(PLACES))

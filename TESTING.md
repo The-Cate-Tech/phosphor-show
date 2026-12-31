@@ -4,7 +4,7 @@ Everything here was run by Claude on 2026-12-30, in containers. **Nobody has use
 
 ## Automatic
 
-- 121 tests: `python -m pytest`. The deck operations run on the real engine. The window is driven with real key and mouse events, without a screen.
+- 137 tests: `python -m pytest`. The deck operations run on the real engine. The window is driven with real key and mouse events, without a screen.
 - `phosphor-show --selftest`: makes a deck, changes it, saves it in eight formats and reads each back. Also part of the RPM build.
 
 | Area | What the tests cover |
@@ -37,6 +37,10 @@ Qwen3.5-2B (Q4_K_M) in llama.cpp b12977, ten everyday requests on a three-slide 
 
 That is the small end. Larger models weren't tried.
 
+## With Phosphor Local AI's own code
+
+Local AI 0.20.0's linking code (`phosphor/apps.py`), without its window or a model, drove Show's window through the real command: switched off, status, reading all or one slide, going to a slide, a chart accepted, a delete turned down, the same question again (not passed on, as it should be), two edits at once. All 12 tools are offered. Before this check its main tool would have been left out (DECISIONS D24).
+
 ## The RPM
 
 | What | Result |
@@ -52,7 +56,7 @@ That is the small end. Larger models weren't tried.
 
 - A real GNOME session, two real screens, a projector, SELinux enforcing.
 - A real printer. The command for `lp` is tested, printing isn't.
-- Phosphor Local AI with Show: its side isn't built yet.
+- Phosphor Local AI's window with a real model and Show. Only its linking code was used (below).
 - Decks from many different programs. Only files made by Show, LibreOffice and python-pptx were opened.
 - Screen readers. High-resolution screens with a scale other than 100%.
 - Fedora, AlmaLinux and RHEL itself.

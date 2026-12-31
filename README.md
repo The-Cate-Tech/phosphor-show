@@ -37,7 +37,7 @@ Tools, Assistant uses a model that is already running (Phosphor Local AI, LM Stu
 
 ![Suggestions wait for your yes](docs/img/approve.png)
 
-[Phosphor Local AI](https://github.com/The-Cate-Tech/phosphor) can do the same by voice once its next version is out. Show's side is ready and off by default.
+[Phosphor Local AI](https://github.com/The-Cate-Tech/phosphor) 0.20.0 and later can do the same by voice: read the deck, suggest changes, turn the slides. Off until you allow it in both apps.
 
 ## Not yet
 

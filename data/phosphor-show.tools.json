@@ -13,6 +13,11 @@
     "call"
   ],
   "asks_user": [
+    "propose_slides",
+    "propose_text",
+    "propose_chart",
+    "propose_order",
+    "propose_look",
     "propose"
   ],
   "switch_on": "phosphor-show link on",

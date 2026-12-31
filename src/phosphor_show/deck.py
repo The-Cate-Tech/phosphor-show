@@ -259,13 +259,23 @@ class Deck:
         self.doc.settle()
         self.go(n)
 
+    def _into_text(self) -> bool:
+        """F2 puts the text cursor into the selected box. Wait for it: a Delete that comes too early
+        would take the box itself."""
+        for _ in range(3):
+            self.doc.key(0, 769)
+            if self.doc.wait_for(lambda kind, said: kind == lok.CURSOR_VISIBLE and said.strip() == "true" or None, 1):
+                self.doc.settle()
+                return True
+        return False
+
     def _type_levels(self, n: int, item: int, lines: list[tuple[int, str]]) -> None:
         """Bullets below bullets, the way a person makes them: Enter, Tab, Shift+Tab."""
         doc = self.doc
         if not self.select(n, item):
             raise RuntimeError("The text box was not found on the slide.")
-        doc.key(0, 769)
-        doc.settle()
+        if not self._into_text():
+            return
         doc.do(".uno:SelectAll")
         doc.settle()
         now = 0
@@ -302,8 +312,9 @@ class Deck:
                 ok = True
                 break
         if ok:
-            doc.key(0, 769)                         # F2: into the text
-            doc.settle()
+            if not self._into_text():
+                self._leave_notes(n)
+                return False
             doc.do(".uno:SelectAll")
             doc.settle()
             if text:

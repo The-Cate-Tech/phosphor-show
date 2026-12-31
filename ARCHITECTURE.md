@@ -18,7 +18,7 @@
 
 ## How an edit from a model travels
 
-1. The model sends a list of edits (assistant, or Phosphor Link's `propose`).
+1. The model sends a list of edits (the assistant), or calls one of Phosphor Link's propose tools.
 2. `plan.validate` answers with what is wrong, in words. Nothing is guessed, with one exception: a chart with one value per series is straightened out.
 3. `Proposal` shows every edit, what it replaces, and numbers that came from nowhere.
 4. What the person ticked goes through `plan.apply`, then into the journal.
@@ -39,9 +39,9 @@ The contract is the suite's: [CONNECTOR.md](https://github.com/The-Cate-Tech/pho
 
 | Tool | Does |
 |---|---|
-| `status`, `read_deck`, `check_deck`, `designs` | Look only |
+| `status`, `read_deck`, `check_deck` | Look only |
 | `go_to`, `show_me` | Bring a slide or a panel on screen |
 | `present` | Start, next, previous, black, end |
-| `propose` | Shows edits and waits for the person. Never during a slideshow |
+| `propose_slides`, `propose_text`, `propose_chart`, `propose_order`, `propose_look`, and `propose` for several at once | Show what would change and wait for the person. Never during a slideshow |
 
-No tool saves, opens or deletes a file.
+No tool saves, opens or deletes a file. Local AI's side, from 0.20.0, is described in its [docs/APPS.md](https://github.com/The-Cate-Tech/phosphor/blob/main/docs/APPS.md).

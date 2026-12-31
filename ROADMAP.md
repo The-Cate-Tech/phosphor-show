@@ -21,6 +21,6 @@ Make, open and present real .pptx and .odp decks on Linux with full fidelity, ze
 
 ## With other Phosphor apps
 
-- **Local AI** (its next version): links Show, shows this app's guide on CH7, and can load the guide's "For a local AI" part as a model's first input, if the person wants that. Show's side is ready.
+- **Local AI:** 0.20.0 links Show and shows this app's guide on CH7. Still to come there: loading the guide's "For a local AI" part as a model's first input, if the person wants that.
 - **The spreadsheet** (planned): charts that stay connected to its tables.
 - **Notes**: turn a note into a deck.

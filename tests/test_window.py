@@ -250,7 +250,7 @@ def test_phosphor_link(w):
     try:
         assert stat.S_IMODE(bus.path().stat().st_mode) == 0o600
         assert ask_link("status", {})["result"]["slides"] == 3
-        assert "say this" in ask_link("read_deck", {"first": 2, "last": 2})["result"]["deck"]
+        assert "say this" in ask_link("read_deck", {"first": 2, "last": 2})["result"]["deck"][0]
         assert ask_link("go_to", {"slide": 2})["ok"] and w.doc.part() == 1
         assert not ask_link("go_to", {"slide": 99})["ok"]
         assert ask_link("show_me", {"place": "transitions"})["ok"] and w.side.isVisible()
@@ -260,6 +260,9 @@ def test_phosphor_link(w):
         answer_dialog(helper.Proposal, lambda d: d.accept())
         r = ask_link("propose", {"why": "because", "edits": EDITS[:1]})
         assert r["result"]["applied"] and w.deck.read().slides[1].title == "Applied"
+        answer_dialog(helper.Proposal, lambda d: d.reject())
+        r = ask_link("propose_order", {"action": "delete", "slide": 1})
+        assert "Don't ask again" in r["result"]["said"] and w.deck.count() == 3
         assert ask_link("present", {"action": "start"})["ok"]
         spin(.5)
         assert "slideshow" in ask_link("propose", {"edits": EDITS[:1]})["error"]
