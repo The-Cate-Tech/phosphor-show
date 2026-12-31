@@ -1,7 +1,12 @@
 # Phosphor Show: Privacy
 
-- **Telemetry:** none. No analytics, no crash reporter, no update pings.
-- **Network:** None. The engine's update checks and crash reporting are switched off and proven off in CI.
-- **AI:** off by default. When on, it talks only to a model on this machine (loopback llama-server or a running Phosphor). Its output is labelled as AI.
-- **Proof:** CI runs `phosphor-show --selftest` and the main flows inside `unshare -rn` (no network at all), so the offline claim is tested, not just stated.
-- **Your data:** stays in the paths listed in [ARCHITECTURE.md](ARCHITECTURE.md). Deleting those folders removes everything the app stored.
+- **Telemetry:** none. No analytics, no crash reports, no account.
+- **Network:** Show opens no connection to the internet. Two files can open one at all, and a test fails if a third does:
+  - `bus.py`: Phosphor Link, a socket file on this computer that only your account can use. Off by default.
+  - `ai/local.py`: a model on this computer, `127.0.0.1` only. It follows no redirect and uses no proxy. Off until you start the assistant.
+- **Updates:** only when you click Help, Check for Updates. Then `dnf` asks the Phosphor repository.
+- **The engine:** LibreOffice's update module isn't included, and links to pictures on the web in a deck aren't loaded.
+- **The assistant:** the text of your deck goes to the model you chose, on this computer. If you link Phosphor Local AI and its model runs somewhere else, your text goes there; Show says so before you link it.
+- **Safety copies:** your open deck is copied to `~/.local/state/phosphor-show/` while you work, readable only by you, and removed when you save or close. Decks with a password are never copied there.
+- **Journal:** suggestions you applied or refused are listed in the same folder. Tools, Phosphor Link, What Was Changed shows it.
+- **Proof:** `phosphor-show --selftest` passes with no network at all (`unshare -rn`). See [TESTING.md](TESTING.md).

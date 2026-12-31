@@ -1,0 +1,204 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Dennis Godowsky
+#
+# RPM for RHEL 10 / Rocky 10 / AlmaLinux 10. The reference build is Rocky 10:
+#   scripts/make-dist.sh
+#   rpmbuild -ta dist/phosphor-show-VERSION-vendored.tar
+# Builds with no network: everything it needs is in the vendored tarball.
+#
+# One package carries its own Python, Qt and LibreOffice engine (DECISIONS.md D20), so it
+# needs no repository besides BaseOS and AppStream.
+
+# Prebuilt official binaries inside: nothing to strip, split into debuginfo or rewrite.
+%global debug_package %{nil}
+%global _build_id_links none
+%global __os_install_post %{nil}
+# The bundled libraries are private: never offer them to other packages, and list what is really
+# needed from the system by hand below (worked out with ldd; scripts/check-libs.sh).
+%global __provides_exclude_from ^%{_libdir}/%{name}/.*$
+%global __requires_exclude_from ^%{_libdir}/%{name}/.*$
+
+%global appid io.github.the_cate_tech.PhosphorShow
+
+Name:           phosphor-show
+Version:        0.1.0
+Release:        1%{?dist}
+Summary:        Make and present slides
+# Show is GPL-3.0-or-later. The rest are the bundled parts; every text is in the package.
+License:        GPL-3.0-or-later AND MPL-2.0 AND LGPL-3.0-only AND Python-2.0.1 AND BSD-3-Clause AND MIT AND Unicode-3.0 AND OFL-1.1 AND Zlib AND FTL AND IJG AND Apache-2.0
+URL:            https://github.com/The-Cate-Tech/phosphor-show
+Source0:        %{url}/releases/download/v%{version}/%{name}-%{version}-vendored.tar
+
+ExclusiveArch:  x86_64
+
+BuildRequires:  gcc
+BuildRequires:  binutils
+BuildRequires:  python3
+BuildRequires:  desktop-file-utils
+BuildRequires:  libappstream-glib
+# System libraries, by soname. GTK, GStreamer and
+# Java appear in engine plug-ins that Show never loads, so they are not asked for.
+Requires:       libEGL.so.1()(64bit)
+Requires:       libGL.so.1()(64bit)
+Requires:       libICE.so.6()(64bit)
+Requires:       libSM.so.6()(64bit)
+Requires:       libX11-xcb.so.1()(64bit)
+Requires:       libX11.so.6()(64bit)
+Requires:       libXext.so.6()(64bit)
+Requires:       libXinerama.so.1()(64bit)
+Requires:       libXrandr.so.2()(64bit)
+Requires:       libXrender.so.1()(64bit)
+Requires:       libcairo.so.2()(64bit)
+Requires:       libcups.so.2()(64bit)
+Requires:       libdbus-1.so.3()(64bit)
+Requires:       libfontconfig.so.1()(64bit)
+Requires:       libfreetype.so.6()(64bit)
+Requires:       libnspr4.so()(64bit)
+Requires:       libnss3.so()(64bit)
+Requires:       libnssutil3.so()(64bit)
+Requires:       libplc4.so()(64bit)
+Requires:       libplds4.so()(64bit)
+Requires:       libsmime3.so()(64bit)
+Requires:       libssl3.so()(64bit)
+Requires:       libwayland-client.so.0()(64bit)
+Requires:       libwayland-cursor.so.0()(64bit)
+Requires:       libwayland-egl.so.1()(64bit)
+Requires:       libxcb-cursor.so.0()(64bit)
+Requires:       libxcb-icccm.so.4()(64bit)
+Requires:       libxcb-image.so.0()(64bit)
+Requires:       libxcb-keysyms.so.1()(64bit)
+Requires:       libxcb-randr.so.0()(64bit)
+Requires:       libxcb-render-util.so.0()(64bit)
+Requires:       libxcb-shape.so.0()(64bit)
+Requires:       libxcb-xkb.so.1()(64bit)
+Requires:       libxkbcommon-x11.so.0()(64bit)
+Requires:       libxkbcommon.so.0()(64bit)
+Requires:       libavahi-client.so.3()(64bit)
+Requires:       libavahi-common.so.3()(64bit)
+Requires:       libgcc_s.so.1()(64bit)
+Requires:       libgio-2.0.so.0()(64bit)
+Requires:       libglib-2.0.so.0()(64bit)
+Requires:       libgmodule-2.0.so.0()(64bit)
+Requires:       libgobject-2.0.so.0()(64bit)
+Requires:       libgssapi_krb5.so.2()(64bit)
+Requires:       libgthread-2.0.so.0()(64bit)
+Requires:       libstdc++.so.6()(64bit)
+Requires:       libxcb-glx.so.0()(64bit)
+Requires:       libxcb-render.so.0()(64bit)
+Requires:       libxcb-shm.so.0()(64bit)
+Requires:       libxcb-sync.so.1()(64bit)
+Requires:       libxcb-util.so.1()(64bit)
+Requires:       libxcb-xfixes.so.0()(64bit)
+Requires:       libxcb.so.1()(64bit)
+Requires:       libz.so.1()(64bit)
+Requires:       libzstd.so.1()(64bit)
+BuildRequires:  libEGL.so.1()(64bit)
+BuildRequires:  libGL.so.1()(64bit)
+BuildRequires:  libICE.so.6()(64bit)
+BuildRequires:  libSM.so.6()(64bit)
+BuildRequires:  libX11-xcb.so.1()(64bit)
+BuildRequires:  libX11.so.6()(64bit)
+BuildRequires:  libXext.so.6()(64bit)
+BuildRequires:  libXinerama.so.1()(64bit)
+BuildRequires:  libXrandr.so.2()(64bit)
+BuildRequires:  libXrender.so.1()(64bit)
+BuildRequires:  libcairo.so.2()(64bit)
+BuildRequires:  libcups.so.2()(64bit)
+BuildRequires:  libdbus-1.so.3()(64bit)
+BuildRequires:  libfontconfig.so.1()(64bit)
+BuildRequires:  libfreetype.so.6()(64bit)
+BuildRequires:  libnspr4.so()(64bit)
+BuildRequires:  libnss3.so()(64bit)
+BuildRequires:  libnssutil3.so()(64bit)
+BuildRequires:  libplc4.so()(64bit)
+BuildRequires:  libplds4.so()(64bit)
+BuildRequires:  libsmime3.so()(64bit)
+BuildRequires:  libssl3.so()(64bit)
+BuildRequires:  libwayland-client.so.0()(64bit)
+BuildRequires:  libwayland-cursor.so.0()(64bit)
+BuildRequires:  libwayland-egl.so.1()(64bit)
+BuildRequires:  libxcb-cursor.so.0()(64bit)
+BuildRequires:  libxcb-icccm.so.4()(64bit)
+BuildRequires:  libxcb-image.so.0()(64bit)
+BuildRequires:  libxcb-keysyms.so.1()(64bit)
+BuildRequires:  libxcb-randr.so.0()(64bit)
+BuildRequires:  libxcb-render-util.so.0()(64bit)
+BuildRequires:  libxcb-shape.so.0()(64bit)
+BuildRequires:  libxcb-xkb.so.1()(64bit)
+BuildRequires:  libxkbcommon-x11.so.0()(64bit)
+BuildRequires:  libxkbcommon.so.0()(64bit)
+BuildRequires:  libavahi-client.so.3()(64bit)
+BuildRequires:  libavahi-common.so.3()(64bit)
+BuildRequires:  libgcc_s.so.1()(64bit)
+BuildRequires:  libgio-2.0.so.0()(64bit)
+BuildRequires:  libglib-2.0.so.0()(64bit)
+BuildRequires:  libgmodule-2.0.so.0()(64bit)
+BuildRequires:  libgobject-2.0.so.0()(64bit)
+BuildRequires:  libgssapi_krb5.so.2()(64bit)
+BuildRequires:  libgthread-2.0.so.0()(64bit)
+BuildRequires:  libstdc++.so.6()(64bit)
+BuildRequires:  libxcb-glx.so.0()(64bit)
+BuildRequires:  libxcb-render.so.0()(64bit)
+BuildRequires:  libxcb-shm.so.0()(64bit)
+BuildRequires:  libxcb-sync.so.1()(64bit)
+BuildRequires:  libxcb-util.so.1()(64bit)
+BuildRequires:  libxcb-xfixes.so.0()(64bit)
+BuildRequires:  libxcb.so.1()(64bit)
+BuildRequires:  libz.so.1()(64bit)
+BuildRequires:  libzstd.so.1()(64bit)
+Requires:       hicolor-icon-theme
+# lp and lpstat, for printing. Not required: everything else works without a printer.
+Recommends:     cups-client
+
+Provides:       bundled(libreoffice) = 26.2.7
+Provides:       bundled(python3) = 3.12.16
+Provides:       bundled(qt6-qtbase) = 6.12.1
+Provides:       bundled(pdfium) = 161.0.8216
+
+%description
+Phosphor Show makes presentations and shows them. It opens and saves .odp and .pptx files, has
+designs, charts, animations, a speaker view and a readability check, and can take suggestions from
+a language model on the same computer, which the user approves one by one. RHEL 10 and its rebuilds
+ship no office suite, so this package brings its own LibreOffice engine, official and unmodified,
+private to this program.
+
+No telemetry, no account. It asks for updates only when the user clicks.
+
+%prep
+%autosetup
+
+%build
+scripts/build-bundle.sh "$PWD/bundle"
+
+%install
+mkdir -p %{buildroot}%{_libdir} %{buildroot}%{_bindir} %{buildroot}%{_datadir}/icons
+cp -a bundle %{buildroot}%{_libdir}/%{name}
+ln -s ../%{_lib}/%{name}/bin/%{name} %{buildroot}%{_bindir}/%{name}
+install -Dm644 data/%{appid}.desktop %{buildroot}%{_datadir}/applications/%{appid}.desktop
+install -Dm644 data/%{appid}.metainfo.xml %{buildroot}%{_metainfodir}/%{appid}.metainfo.xml
+install -Dm644 data/%{name}.tools.json %{buildroot}%{_datadir}/phosphor/tools/%{name}.json
+install -Dm644 src/phosphor_show/guide.md %{buildroot}%{_datadir}/phosphor/guides/%{name}.md
+cp -r data/icons/hicolor %{buildroot}%{_datadir}/icons/
+
+%check
+desktop-file-validate %{buildroot}%{_datadir}/applications/%{appid}.desktop
+appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/*.metainfo.xml
+%{buildroot}%{_libdir}/%{name}/bin/%{name} --selftest
+
+%files
+%license LICENSE THIRD-PARTY.md TRADEMARKS.md
+%doc README.md CHANGELOG.md PRIVACY.md LICENSING.md
+%{_bindir}/%{name}
+%{_libdir}/%{name}/
+%{_datadir}/applications/%{appid}.desktop
+%{_metainfodir}/%{appid}.metainfo.xml
+%{_datadir}/icons/hicolor/*/apps/%{appid}.*
+%dir %{_datadir}/phosphor
+%dir %{_datadir}/phosphor/tools
+%{_datadir}/phosphor/tools/%{name}.json
+%dir %{_datadir}/phosphor/guides
+%{_datadir}/phosphor/guides/%{name}.md
+
+%changelog
+* Wed Dec 30 2026 Dennis Godowsky - 0.1.0-1
+- First version

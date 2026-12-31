@@ -1,44 +1,47 @@
 # Phosphor Show: Architecture
 
-Planned design. Nothing here is built yet; update this file as code lands.
-
-## Stack
-
-Python + PySide6, sharing Doc Doc's engine. LibreOffice (official build, unmodified, pinned by SHA-256) through LibreOfficeKit, using the Impress module. Reuse Doc Doc's C shim (`lokshim.c`) and its tile-painting fix.
-
 ## Parts
 
-- **Window** (`phosphor-show`): PySide6 in the Phosphor Modern look.
-- **Engine**: the deterministic core. Everything the app knows comes from here, never from a model.
-- **Bus** (off by default): JSON lines over `$XDG_RUNTIME_DIR/phosphor-show.sock`. `phosphor-show --tool-schema` prints OpenAI-style function definitions so Phosphor or any local model runner can find the tools.
+| File | What it does |
+|---|---|
+| `native/lokshim.c` | The only C: loads LibreOfficeKit, passes calls on, collects its events |
+| `engine/lok.py` | `Document`: open, paint, click, type, save. Views, settling, private copies |
+| `deck.py` | `Deck`: slides, layouts, notes, designs, charts, tables, transitions. Checks each result |
+| `flat.py`, `objects.py`, `outline.py` | Reads a deck as text and objects; makes charts and tables; outlines in and out |
+| `plan.py` | The list of edits a model may propose: check, describe, apply |
+| `checks.py` | "Can the back row read it?": size, contrast, crowding, descriptions |
+| `tools.py`, `bus.py`, `guide.md` | Phosphor Link: the tools, the socket, the guide |
+| `ai/` | The assistant: finds or loads a model on this computer, asks it, reads its answer |
+| `motion.py`, `ui/present.py` | The slideshow: the engine's layers, Show's timing, transitions and effects |
+| `places.py` | Where things are, in the words of other programs |
+| `ui/` | The window |
 
-## Where things will live
+## How an edit from a model travels
+
+1. The model sends a list of edits (assistant, or Phosphor Link's `propose`).
+2. `plan.validate` answers with what is wrong, in words. Nothing is guessed, with one exception: a chart with one value per series is straightened out.
+3. `Proposal` shows every edit, what it replaces, and numbers that came from nowhere.
+4. What the person ticked goes through `plan.apply`, then into the journal.
+
+## Where things live
 
 | What | Where |
 |---|---|
 | Settings | `~/.config/phosphor-show/` |
-| App data and the change journal | `~/.local/share/phosphor-show/journal.jsonl` |
-| Cache (safe to delete) | `~/.cache/phosphor-show/` |
-| Phosphor bus socket (off by default) | `$XDG_RUNTIME_DIR/phosphor-show.sock` (mode 0600) |
-| Templates (shipped) | `/usr/share/phosphor-show/templates/` |
-| Pinned LibreOffice engine | fetched by SHA-256 into `~/.local/share/phosphor-show/engine/` (as Doc Doc does) |
+| Safety copies, journal of applied and refused suggestions | `~/.local/state/phosphor-show/` |
+| Phosphor Link's socket (only while it is on) | `$XDG_RUNTIME_DIR/phosphor-show.sock`, mode 0600 |
+| Program, Python, Qt, engine (RPM) | `/usr/lib64/phosphor-show/` |
+| For Phosphor Local AI (RPM) | `/usr/share/phosphor/tools/phosphor-show.json`, `/usr/share/phosphor/guides/phosphor-show.md` |
 
-## Phosphor and local models
+## Phosphor Link
 
-- The model drafts slide titles and speaker notes from a source note, and suggests where to split dense slides. Every suggestion is shown as a diff to accept.
-- Facts and numbers in slides are never generated: the model works only from the source text it's given.
-- Bus tools: `open`, `outline_to_deck`, `propose_notes`, `present_next`/`present_prev`, `rehearsal_report`.
-- Fence: the model never saves over a file. Changes are proposals in the open document.
+The contract is the suite's: [CONNECTOR.md](https://github.com/The-Cate-Tech/phosphor-doctor/blob/main/docs/CONNECTOR.md). Off until the person switches it on, in Show or with `phosphor-show link on` in a real terminal.
 
-Planned bus tools: `open`, `outline_to_deck`, `propose_notes`, `present_next`, `present_prev`, `rehearsal_report`.
+| Tool | Does |
+|---|---|
+| `status`, `read_deck`, `check_deck`, `designs` | Look only |
+| `go_to`, `show_me` | Bring a slide or a panel on screen |
+| `present` | Start, next, previous, black, end |
+| `propose` | Shows edits and waits for the person. Never during a slideshow |
 
-**Fence:** the model never saves over a file. Changes are proposals in the open document.
-
-The model transport is a loopback llama-server or a running Phosphor, both off by default. Models are user-loaded GGUFs and never bundled.
-
-## Suite connections
-
-- Doc Doc (shared LibreOfficeKit engine and shim)
-- Notes (outline to deck)
-- Phosphor Link (remote)
-- Film (export to video)
+No tool saves, opens or deletes a file.

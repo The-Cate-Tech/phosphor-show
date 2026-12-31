@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "app": "Phosphor Show",
+  "id": "io.github.the_cate_tech.PhosphorShow",
+  "prefix": "show",
+  "about": "Reads the open presentation, suggests changes the user approves, and turns slides while presenting",
+  "schema": [
+    "/usr/bin/phosphor-show",
+    "--tool-schema"
+  ],
+  "call": [
+    "/usr/bin/phosphor-show",
+    "call"
+  ],
+  "asks_user": [
+    "propose"
+  ],
+  "switch_on": "phosphor-show link on",
+  "guide": "/usr/share/phosphor/guides/phosphor-show.md"
+}

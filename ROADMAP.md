@@ -4,30 +4,23 @@
 
 Make, open and present real .pptx and .odp decks on Linux with full fidelity, zero telemetry and clean licensing, plus a private rehearsal coach and a phone remote.
 
-## Milestones
-
 | Version | Meaning |
 |---|---|
-| 0.0 (now) | Planning repo. Docs only. Open questions answered here first. |
-| 0.1 | First usable release: the scope below, all packages, tested on Rocky 10 first. |
-| 0.2+ | The "Later" list, one item at a time, each with its own decision entry. |
-| 1.0 | Feature-complete for the end goal, tested on Petra and clean installs, docs current. |
+| 0.1 (now) | Make, open and present. Tested in containers; a real desktop comes next |
+| 0.2+ | The list below, one item at a time |
+| 1.0 | Everything in the end goal, tested on real computers and projectors |
 
-## v0.1 scope
+## Next
 
-- Open, edit and save .odp and .pptx. Export to PDF.
-- Slide sorter, text and images, the template picker (5 original templates).
-- Presenter view on a second display: current and next slide, notes, timer.
+- Sound and video in the slideshow. Today they show as a still picture there.
+- Master slides that can be edited like any other slide.
+- The rehearsal coach: Whisper on this computer, words per minute, long pauses, filler words, time per slide.
+- The phone remote through Phosphor Link: next slide, notes, timer.
+- Save a deck as a video.
+- Setting a password on a deck. Decks with one can be opened now.
 
-## Later
+## With other Phosphor apps
 
-- Outline to deck, the rehearsal coach, the phone remote.
-- Export to video (slides plus timings through Film's GES engine, or ffmpeg).
-- Embedded charts from Doc Doc's spreadsheet.
-
-## Before code starts
-
-1. Answer [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md) and move each answer into [DECISIONS.md](DECISIONS.md).
-2. Verify and record every licence listed in [LICENSING.md](LICENSING.md).
-3. Make the icon with `tools/make-icon.py` per [docs/ICON.md](docs/ICON.md).
-4. Copy the design tokens from Phosphor Mic.
+- **Local AI** (its next version): links Show, shows this app's guide on CH7, and can load the guide's "For a local AI" part as a model's first input, if the person wants that. Show's side is ready.
+- **The spreadsheet** (planned): charts that stay connected to its tables.
+- **Notes**: turn a note into a deck.

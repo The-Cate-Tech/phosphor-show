@@ -11,17 +11,15 @@ GPL-3.0-or-later. Copyright (C) 2026 Dennis Walter Godowsky. The names "Phosphor
 - Nothing proprietary is bundled or redistributed. Where a proprietary component is needed, the app points to the vendor or distro source and shows its licence before install.
 - Model weights are never bundled; users load their own.
 
-## Dependencies and notes (from planning; verify each before use)
+## What Show uses
 
-- LibreOffice is MPL-2.0 (with some LGPL parts). It's used as an unmodified official binary, fetched and pinned, never committed: the same arrangement as Doc Doc (see its docs/FORK.md). Record it the same way.
-- File formats: reading and writing .pptx follows the published ECMA-376 / ISO 29500 standard.
-- Names: never use "PowerPoint", "Keynote" or "Slides" as product names, or in UI labels beyond plain compatibility statements ("Opens .pptx files"). Don't copy any vendor's icons, ribbon artwork or template designs.
-- Fonts: bundle only OFL fonts (Inter, Carlito, Caladea and friends). Never bundle Microsoft fonts. If a deck asks for Calibri, substitute Carlito and say so.
-- Templates, clip art, icons: all original, or CC0 with the source recorded in LICENSING.md. There's no "online templates" feature.
-- Telemetry: check that the engine's update checks and crash reporting are off in the LibreOfficeKit configuration, and prove it with the offline test (`unshare -rn`) in CI.
+Every part with version, licence and source is in [THIRD-PARTY.md](THIRD-PARTY.md). The short version:
 
-## To verify before code
+- **LibreOffice** (MPL-2.0): the official binary, unmodified, fetched and checked by SHA-256, never committed here. MPL-2.0 is compatible with GPL-3.0-or-later. Its own notices stay beside it.
+- **Qt and PySide6** (LGPL-3.0): separate `.so` files that can be replaced.
+- **File formats:** .pptx is read and written by LibreOffice, after the published ECMA-376 / ISO 29500 standard.
+- **Names:** other companies' product names appear only in plain statements about which files open.
+- **Fonts:** only free ones. Inter comes with Show, and the engine brings Carlito, Caladea, Liberation and others. When a deck asks for a font you don't have, Show says which one is used instead.
+- **Designs, icon, pictures:** original, made by the scripts in `tools/`.
 
-- [ ] Every item above checked against its current upstream licence file, with the date checked.
-- [ ] Every Rust crate or Python package added gets a row here: name, licence, how it's used.
-- [ ] Bundled fonts: Inter (OFL) and any others, with their licence files.
+The RPM carries every licence text in `/usr/lib64/phosphor-show/doc/` and says where the source of each part is.

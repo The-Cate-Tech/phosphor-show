@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Phosphor Show
+GenericName=Presentation
+Comment=Make and present slides
+Exec=phosphor-show %f
+Icon=io.github.the_cate_tech.PhosphorShow
+Terminal=false
+Categories=Office;Presentation;
+MimeType=application/vnd.oasis.opendocument.presentation;application/vnd.oasis.opendocument.presentation-template;application/vnd.oasis.opendocument.presentation-flat-xml;application/vnd.openxmlformats-officedocument.presentationml.presentation;application/vnd.openxmlformats-officedocument.presentationml.slideshow;application/vnd.openxmlformats-officedocument.presentationml.template;application/vnd.ms-powerpoint;
+StartupWMClass=io.github.the_cate_tech.PhosphorShow
+Keywords=presentation;slides;slideshow;deck;talk;speech;pptx;odp;ppt;
