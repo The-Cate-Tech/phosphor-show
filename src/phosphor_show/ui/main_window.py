@@ -1734,7 +1734,7 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self, "Updates", f"{APP_NAME} {__version__} is the newest.")
         elif QMessageBox.question(self, "Updates", f"{APP_NAME} {found} is available; you have {__version__}.\n\nOpen Software to install it? Save your work first.") == QMessageBox.Yes:
             if not updates.open_software():
-                QMessageBox.information(self, "Updates", "Software isn't installed here. In a terminal: sudo dnf upgrade phosphor-show")
+                QMessageBox.information(self, "Updates", "No software app was found here. In a terminal: sudo dnf upgrade phosphor-show")
 
     def about(self) -> None:
         QMessageBox.about(

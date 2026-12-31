@@ -94,3 +94,26 @@ def test_update_check(code, out, found):
 def test_update_check_says_what_went_wrong():
     with pytest.raises(updates.CheckError, match="no such repo"):
         updates.newer(lambda *a, **k: types.SimpleNamespace(returncode=1, stdout="", stderr="Error: no such repo"))
+
+
+def test_update_check_asks_packagekit_first():
+    """The suite's rule (SOFTWARE-MANAGERS.md in phosphor-packages): PackageKit, then dnf."""
+    assert updates.read_packagekit(5, "There are no updates available at this time.\n") == (True, None)
+    assert updates.read_packagekit(0, "Results:\nAvailable    phosphor-show-1:0.9.1-1.el10.x86_64 (phosphor)\n") == (True, "0.9.1")
+    assert updates.read_packagekit(0, "Security bash-5.2-1.el10.x86_64 (baseos)\nAvailable phosphor-show-extras-1.0-1.noarch (x)\n") == (True, None)
+    assert updates.read_packagekit(7, "") == (False, None)
+    asked = []
+
+    def run(cmd, **k):
+        asked.append(cmd[0])
+        return types.SimpleNamespace(returncode=0, stdout="Available phosphor-show-0.9.1-1.el10.x86_64 (phosphor)\n", stderr="")
+    assert updates.newer(run) == "0.9.1" and asked == ["pkcon"]
+
+
+def test_a_repository_dnf_skipped_is_never_the_newest():
+    def run(cmd, **k):
+        if cmd[0] == "pkcon":
+            return types.SimpleNamespace(returncode=7, stdout="", stderr="")
+        return types.SimpleNamespace(returncode=0, stdout="", stderr="Importing GPG key 0xA53D7305:\n")
+    with pytest.raises(updates.CheckError, match="from this account"):
+        updates.newer(run)
