@@ -52,6 +52,8 @@ More in [ROADMAP.md](ROADMAP.md).
 
 The code, documents, designs and icon of 0.1.0 were written with Claude Opus 5.6 (Anthropic), to Dennis Godowsky's design and decisions. The tests in [TESTING.md](TESTING.md) were run by Claude in containers. Show contains no AI model.
 
+The policy for the whole suite: [AI-POLICY.md](AI-POLICY.md).
+
 ## More
 
 [Guide, as questions](src/phosphor_show/guide.md) · [DECISIONS.md](DECISIONS.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [PRIVACY.md](PRIVACY.md) · [LICENSING.md](LICENSING.md) · [THIRD-PARTY.md](THIRD-PARTY.md) · [TESTING.md](TESTING.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [CHANGELOG.md](CHANGELOG.md) · [TRADEMARKS.md](TRADEMARKS.md) · [The original brief](docs/HANDOFF.md)

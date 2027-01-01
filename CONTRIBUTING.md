@@ -21,3 +21,5 @@ to submit it under this licence (https://developercertificate.org).
   design decision.
 - Say so when an AI tool wrote a significant part: `Assisted-by: <model> (<company>)` in the commit.
   You are the author and answer for the change.
+
+AI-assisted work is welcome when it says so: see [AI-POLICY.md](AI-POLICY.md).
