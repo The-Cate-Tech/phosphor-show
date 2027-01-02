@@ -2,4 +2,4 @@
 # Copyright (C) 2026 Dennis Godowsky
 """Phosphor Show: a presentation maker on LibreOffice's engine."""
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"

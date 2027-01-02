@@ -37,6 +37,11 @@
   <provides><binary>phosphor-show</binary></provides>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.1" date="2027-01-01">
+      <description>
+        <p>Check for updates gives a real answer: it no longer says "the newest" when nobody could look.</p>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-12-30">
       <description><p>The first version: make, open and present decks, with designs, charts, animations, a speaker view, a readability check and an optional assistant that runs on your own computer.</p></description>
     </release>

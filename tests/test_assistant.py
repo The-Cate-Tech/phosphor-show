@@ -86,7 +86,7 @@ def test_nonsense_is_shown_as_text(server):
     assert ask(server, "x", "I can't do that")["say"] == "I can't do that"
 
 
-@pytest.mark.parametrize("code,out,found", [(0, "", None), (100, "\nphosphor-show.x86_64   0.2.0-1.el10   phosphor\n", "0.2.0"), (100, "odd", "a newer version")])
+@pytest.mark.parametrize("code,out,found", [(0, "", None), (100, "\nphosphor-show.x86_64   0.2.0-1.el10   phosphor\n", "0.2.0"), (100, "vim.x86_64  9.1-2  appstream\n", None)])
 def test_update_check(code, out, found):
     assert updates.newer(lambda *a, **k: types.SimpleNamespace(returncode=code, stdout=out, stderr="")) == found
 
@@ -98,10 +98,14 @@ def test_update_check_says_what_went_wrong():
 
 def test_update_check_asks_packagekit_first():
     """The suite's rule (SOFTWARE-MANAGERS.md in phosphor-packages): PackageKit, then dnf."""
-    assert updates.read_packagekit(5, "There are no updates available at this time.\n") == (True, None)
+    assert updates.read_packagekit(5, "Status: \tFinished\nResults:\nThere are no updates available at this time.\n") == (True, None)
     assert updates.read_packagekit(0, "Results:\nAvailable    phosphor-show-1:0.9.1-1.el10.x86_64 (phosphor)\n") == (True, "0.9.1")
-    assert updates.read_packagekit(0, "Security bash-5.2-1.el10.x86_64 (baseos)\nAvailable phosphor-show-extras-1.0-1.noarch (x)\n") == (True, None)
+    assert updates.read_packagekit(0, "Status: \tFinished\nResults:\nSecurity bash-5.2-1.el10.x86_64 (baseos)\nAvailable phosphor-show-extras-1.0-1.noarch (x)\n") == (True, None)
     assert updates.read_packagekit(7, "") == (False, None)
+    # PackageKit's exit code can't be believed by itself (seen on Rocky 10.3 and Fedora 45)
+    gone = "Failed to contact PackageKit: Error calling StartServiceByName for org.freedesktop.PackageKit\n"
+    assert updates.read_packagekit(0, gone) == (False, None)
+    assert updates.read_packagekit(5, "Status: \tFinished\n", "Error: Failed to download metadata") == (False, None)
     asked = []
 
     def run(cmd, **k):
@@ -110,10 +114,16 @@ def test_update_check_asks_packagekit_first():
     assert updates.newer(run) == "0.9.1" and asked == ["pkcon"]
 
 
-def test_a_repository_dnf_skipped_is_never_the_newest():
+@pytest.mark.parametrize("said", [
+    "Importing GPG key 0xA53D7305:\n",
+    "Error: Failed to download metadata for repo 'phosphor': Cannot download repomd.xml\nIgnoring repositories: phosphor\n",
+    ">>> repomd.xml GPG signature verification error: Signing key not found\n",
+])
+def test_a_repository_dnf_skipped_is_never_the_newest(said):
     def run(cmd, **k):
+        assert "-q" not in cmd  # dnf doesn't say which repositories it ignores when it is told to be quiet
         if cmd[0] == "pkcon":
             return types.SimpleNamespace(returncode=7, stdout="", stderr="")
-        return types.SimpleNamespace(returncode=0, stdout="", stderr="Importing GPG key 0xA53D7305:\n")
-    with pytest.raises(updates.CheckError, match="from this account"):
+        return types.SimpleNamespace(returncode=0, stdout="", stderr=said)
+    with pytest.raises(updates.CheckError, match="Couldn't check"):
         updates.newer(run)

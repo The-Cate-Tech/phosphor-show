@@ -61,10 +61,10 @@ Local AI 0.20.0's linking code (`phosphor/apps.py`), without its window or a mod
 - Screen readers. High-resolution screens with a scale other than 100%.
 - Fedora, AlmaLinux and RHEL itself.
 
-## The update check after the change of 2026-12-30 (not released)
+## 0.1.1: the update check (2027-01-01)
 
-By Claude, in a cloud container. Dennis has not tested it.
+By Claude, in a Rocky 10.3 container or a cloud computer. Dennis has not tested this version.
 
-- Tested: its tests for the update check pass (tests/test_assistant.py, 6 of 6 for the check).
-- Tested with Phosphor Mic, not with Phosphor Show: the two commands themselves, on Rocky 10.3 as an ordinary account with a signed test repository offering a newer version. `pkcon -p get-updates` reported it; `dnf -q --assumeno check-update` exited with 0 and reported nothing.
-- Not tested: the button clicked in Phosphor Show's window; opening Discover on KDE; Fedora. No RPM was built from this change.
+- Tested: its tests for the assistant, the update check and plain data (tests/test_assistant.py, tests/test_plain.py). The engine's own tests were not run again; the engine didn't change.
+- The check is tested against what PackageKit and dnf really said on Rocky 10.3 and Fedora 45, recorded with Phosphor Local AI 0.21.0: an update waiting, nothing waiting, the service gone, the signing key missing, the repository out of reach.
+- Not tested: the button clicked in Phosphor Show's window, on GNOME or on KDE.

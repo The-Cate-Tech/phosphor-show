@@ -10,6 +10,8 @@
 # needs no repository besides BaseOS and AppStream.
 
 # Prebuilt official binaries inside: nothing to strip, split into debuginfo or rewrite.
+# A package names the computer that built it; this says none.
+%global _buildhost localhost
 %global debug_package %{nil}
 %global _build_id_links none
 %global __os_install_post %{nil}
@@ -21,7 +23,7 @@
 %global appid io.github.the_cate_tech.PhosphorShow
 
 Name:           phosphor-show
-Version:        0.1.0
+Version:        0.1.1
 Release:        1%{?dist}
 Summary:        Make and present slides
 # Show is GPL-3.0-or-later. The rest are the bundled parts; every text is in the package.
@@ -200,5 +202,8 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/*.metainfo.xml
 %{_datadir}/phosphor/guides/%{name}.md
 
 %changelog
+* Fri Jan 01 2027 Dennis Godowsky - 0.1.1-1
+- Check for updates gives a real answer
+
 * Wed Dec 30 2026 Dennis Godowsky - 0.1.0-1
 - First version
